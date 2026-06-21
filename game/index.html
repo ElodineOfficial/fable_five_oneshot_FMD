@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ferryman&#8217;s Due</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23f2a541'/></svg>">
+</head>
+<body>
+<div id="app" class="phase-title">
+
+  <!-- ====================== LEDGER (log) ====================== -->
+  <aside id="ledger" aria-label="The ledger">
+    <div id="ledgerHead">
+      <span class="ledgerTitle">THE LEDGER</span>
+      <button id="sfxToggle" class="ghostBtn" title="Sound on/off" aria-pressed="false">&#9834; off</button>
+    </div>
+    <div id="log" role="log" aria-live="polite"></div>
+  </aside>
+
+  <!-- ====================== STAGE ====================== -->
+  <main id="center">
+    <section id="stage" aria-label="The river">
+      <svg id="scene" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ddd2bc" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#ddd2bc" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f2a541" stop-opacity="0.55"/>
+            <stop offset="55%" stop-color="#f2a541" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#f2a541" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="waterFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0c1620"/><stop offset="100%" stop-color="#0e1a26"/>
+          </linearGradient>
+          <linearGradient id="waterNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10202d"/><stop offset="100%" stop-color="#0a121b"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1000" height="460" fill="#070b10"/>
+        <circle cx="820" cy="84" r="120" fill="url(#moonGlow)"/>
+        <circle cx="820" cy="84" r="34" fill="#cfc6b0" opacity="0.85"/>
+        <path d="M0,150 L130,142 L210,150 L320,144 L470,152 L640,146 L780,152 L1000,146 L1000,170 L0,170 Z" fill="#0a1119"/>
+        <rect x="0" y="160" width="1000" height="130" fill="url(#waterFar)"/>
+        <rect x="0" y="290" width="1000" height="170" fill="url(#waterNear)"/>
+        <g class="drift slow" opacity="0.5">
+          <ellipse cx="240" cy="250" rx="220" ry="26" fill="#7d8d99" opacity="0.05"/>
+          <ellipse cx="700" cy="300" rx="280" ry="30" fill="#7d8d99" opacity="0.05"/>
+        </g>
+        <g class="drift" opacity="0.6">
+          <ellipse cx="480" cy="225" rx="260" ry="22" fill="#7d8d99" opacity="0.06"/>
+          <ellipse cx="120" cy="330" rx="200" ry="24" fill="#7d8d99" opacity="0.06"/>
+        </g>
+        <g id="ripples" stroke="#4f8d99" stroke-opacity="0.18" fill="none">
+          <path d="M80,260 q40,6 80,0"/><path d="M620,240 q50,7 100,0"/>
+          <path d="M300,330 q60,8 120,0"/><path d="M760,350 q45,6 90,0"/>
+        </g>
+      </svg>
+
+      <div id="enemyRow" aria-label="What the river sent"></div>
+
+      <div id="boatWrap" aria-hidden="true">
+        <div id="lanternGlow"></div>
+        <svg id="boat" viewBox="0 0 360 150">
+          <!-- hull -->
+          <path d="M14,96 Q60,84 180,84 Q300,84 346,96 L322,124 Q180,140 38,124 Z"
+                fill="#131c26" stroke="#1d2a38" stroke-width="2"/>
+          <path d="M14,96 Q60,84 180,84 Q300,84 346,96" fill="none" stroke="#2a3a4c" stroke-width="3"/>
+          <!-- ferryman silhouette -->
+          <g id="ferryman">
+            <circle cx="150" cy="38" r="11" fill="#0d141d"/>
+            <path d="M150,48 Q138,58 136,86 L166,86 Q162,58 150,48 Z" fill="#0d141d"/>
+            <path d="M150,52 L196,18" stroke="#0d141d" stroke-width="5" stroke-linecap="round"/>
+            <path d="M196,18 L214,4" stroke="#0d141d" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <!-- lantern pole -->
+          <g id="lanternPole">
+            <path d="M236,88 L236,30" stroke="#1d2a38" stroke-width="4"/>
+            <rect x="226" y="14" width="20" height="22" rx="3" fill="#131c26" stroke="#2a3a4c" stroke-width="2"/>
+            <circle id="lanternFlame" cx="236" cy="25" r="5" fill="#f2a541"/>
+          </g>
+          <!-- passenger silhouette (changes per crossing) -->
+          <g id="passenger"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ====================== ACTIONS ====================== -->
+    <section id="actionBar" aria-label="Your turn">
+      <div id="btnRow"></div>
+      <div id="hint">&nbsp;</div>
+    </section>
+  </main>
+
+  <!-- ====================== SIDE (player + tide) ====================== -->
+  <aside id="side">
+    <div id="playerPanel" class="panel">
+      <div class="panelHead">THE FERRYMAN</div>
+      <div class="barWrap" title="Hull">
+        <div class="barLabel"><span>HULL</span><span id="hpText" class="num">&ndash;</span></div>
+        <div class="bar"><div id="hpFill" class="fill player"></div></div>
+      </div>
+      <div class="oilWrap" title="Lantern oil: Flares and Mends burn it; Strikes and Braces gather it">
+        <div class="barLabel"><span>OIL</span><span id="oilText" class="num">&ndash;</span></div>
+        <div id="oilPips"></div>
+      </div>
+      <div id="playerStatuses" class="statusRow"></div>
+      <div id="boonRow" title="Boons"></div>
+      <div id="obolRow"><span class="obolCoin"></span><span id="obolText" class="num">0</span> obols</div>
+    </div>
+
+    <div id="tidePanel" class="panel">
+      <div class="panelHead">THE TIDE <button id="helpBtn" class="ghostBtn" title="How to play">?</button></div>
+      <div id="tideStrip"></div>
+      <div id="tideNote">enemy damage &times;0.8 / &times;1.0 / &times;1.3</div>
+    </div>
+  </aside>
+
+  <!-- ====================== OVERLAYS ====================== -->
+  <div id="storyOverlay" class="overlay show">
+    <div class="page">
+      <div id="storyHead" class="pageHead"></div>
+      <div id="storyBody" class="pageBody"></div>
+      <div class="pageFoot"><button id="storyBtn" class="bigBtn">Take the oar</button></div>
+    </div>
+  </div>
+
+  <div id="choiceOverlay" class="overlay">
+    <div class="page">
+      <div id="choiceHead" class="pageHead">A GIFT, OFFERED TWO WAYS</div>
+      <div id="choiceIntro" class="pageBody"></div>
+      <div id="choiceRow"></div>
+    </div>
+  </div>
+
+  <div id="shrineOverlay" class="overlay">
+    <div class="page">
+      <div class="pageHead">THE SHRINE OF OBOLS</div>
+      <div id="shrineIntro" class="pageBody"></div>
+      <div id="shrineObols" class="num"></div>
+      <div id="wareRow"></div>
+      <div class="pageFoot"><button id="leaveShrineBtn" class="bigBtn ghost">Push off</button></div>
+    </div>
+  </div>
+
+  <div id="defeatOverlay" class="overlay">
+    <div class="page drowned">
+      <div class="pageHead">THE RIVER REFUSES YOU</div>
+      <div id="defeatBody" class="pageBody"></div>
+      <div class="pageFoot"><button id="retryBtn" class="bigBtn">Take the oar again</button></div>
+    </div>
+  </div>
+
+  <div id="summaryOverlay" class="overlay">
+    <div class="page">
+      <div class="pageHead">THE LEDGER, BALANCED</div>
+      <div id="summaryBody" class="pageBody"></div>
+      <div id="statGrid"></div>
+      <div class="pageFoot"><button id="restartBtn" class="bigBtn ghost">Row again (new river)</button></div>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="overlay">
+    <div class="page">
+      <div class="pageHead">HOW A FERRYMAN ARGUES</div>
+      <div class="pageBody" id="helpBody">
+        <p><b class="amber">Oar Strike</b> &mdash; modest damage, <b>gathers +2 oil</b>. At <b>Ebb</b> tide you pole off the riverbed for +2.</p>
+        <p><b class="amber">Lantern Flare</b> &mdash; heavy damage, costs 4 oil, and <b>SEARS</b> the target (&minus;25% damage dealt).</p>
+        <p><b class="amber">Brace</b> &mdash; blocks 65% of everything this round and gathers +2 oil. When an enemy <b>telegraphs</b> a big move, this is the answer.</p>
+        <p><b class="amber">Bail &amp; Bind</b> &mdash; costs 3 oil, repairs the hull.</p>
+        <p>The <b class="teal">TIDE</b> strip shows the next rounds in advance: enemy damage is &times;0.8 at Ebb, &times;1.0 at Slack, <b>&times;1.3 at Flood</b>. Plan your Braces and Mends for the Floods.</p>
+        <p>Every enemy <b>declares its intent</b> under its card. Nothing here sucker-punches; it warns you, and then it means it.</p>
+        <p class="dimNote">Keys: <b>1&ndash;4</b> act &middot; <b>Tab</b> switch target &middot; <b>Enter</b> continue</p>
+      </div>
+      <div class="pageFoot"><button id="helpClose" class="bigBtn ghost">Back to the river</button></div>
+    </div>
+  </div>
+
+  <div id="floatLayer" aria-hidden="true"></div>
+</div>
+
+<script src="js/rng.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

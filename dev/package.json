@@ -1,0 +1,15 @@
+{
+  "name": "ferrymans-due-dev",
+  "version": "1.0.0",
+  "description": "Test harness for The Ferryman's Due (sim + headless UI smoke)",
+  "main": "sim.js",
+  "scripts": {
+    "test": "node sim.js mc 800 && node ui_smoke.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jsdom": "^29.1.1"
+  }
+}
